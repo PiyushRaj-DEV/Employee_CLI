@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management CLI</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-red-500-rgb: 192, 21, 47;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-error: var(--color-red-500);
+            --color-success: var(--color-teal-500);
+            --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-24: 24px;
+            --radius-base: 8px;
+            --radius-lg: 12px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-error: var(--color-red-400);
+                --color-success: var(--color-teal-300);
+                --color-border: rgba(119, 124, 124, 0.3);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-mono);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            padding: var(--space-24);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: var(--font-size-xl);
+            margin-bottom: var(--space-24);
+            color: var(--color-primary);
+        }
+
+        .terminal {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-16);
+            margin-bottom: var(--space-16);
+            min-height: 400px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: var(--font-size-sm);
+        }
+
+        .output-line {
+            margin-bottom: var(--space-8);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .prompt {
+            color: var(--color-primary);
+        }
+
+        .error {
+            color: var(--color-error);
+        }
+
+        .success {
+            color: var(--color-success);
+        }
+
+        .info {
+            color: var(--color-text-secondary);
+        }
+
+        .command-section {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            padding: var(--space-16);
+            margin-bottom: var(--space-16);
+        }
+
+        .command-input-wrapper {
+            display: flex;
+            gap: var(--space-8);
+            margin-bottom: var(--space-16);
+        }
+
+        input, select {
+            flex: 1;
+            padding: var(--space-8) var(--space-12);
+            background-color: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            color: var(--color-text);
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-base);
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 1px;
+        }
+
+        .btn {
+            padding: var(--space-8) var(--space-16);
+            background-color: var(--color-primary);
+            color: var(--color-cream-50);
+            border: none;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-base);
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-secondary-hover);
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: var(--space-8);
+            margin-top: var(--space-16);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-12);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--font-size-sm);
+        }
+
+        th, td {
+            padding: var(--space-8);
+            text-align: left;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        th {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .help-section {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            padding: var(--space-16);
+            font-size: var(--font-size-sm);
+        }
+
+        .help-section h3 {
+            color: var(--color-primary);
+            margin-bottom: var(--space-12);
+        }
+
+        .help-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .help-section li {
+            margin-bottom: var(--space-8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏢 Employee Management System CLI</h1>
+        
+        <div class="terminal" id="terminal">
+            <div class="output-line prompt">Welcome to Employee Management System</div>
+            <div class="output-line info">Type commands or use buttons below to manage employees</div>
+            <div class="output-line info">Type 'help' to see available commands</div>
+            <div class="output-line">═══════════════════════════════════════════════</div>
+        </div>
+
+        <div class="command-section">
+            <div class="command-input-wrapper">
+                <input type="text" id="commandInput" placeholder="Enter command (e.g., list, add, help)" />
+                <button class="btn" onclick="executeCommand()">Execute</button>
+                <button class="btn btn-secondary" onclick="clearTerminal()">Clear</button>
+            </div>
+
+            <div class="button-grid">
+                <button class="btn btn-secondary" onclick="quickCommand('list')">List All</button>
+                <button class="btn btn-secondary" onclick="showAddForm()">Add Employee</button>
+                <button class="btn btn-secondary" onclick="showUpdateForm()">Update</button>
+                <button class="btn btn-secondary" onclick="showDeleteForm()">Delete</button>
+                <button class="btn btn-secondary" onclick="showSearchForm()">Search</button>
+                <button class="btn btn-secondary" onclick="quickCommand('help')">Help</button>
+            </div>
+        </div>
+
+        <div class="help-section">
+            <h3>📋 Quick Guide</h3>
+            <ul>
+                <li><strong>list</strong> - Display all employees</li>
+                <li><strong>add</strong> - Add new employee (use button for form)</li>
+                <li><strong>update [id]</strong> - Update employee details</li>
+                <li><strong>delete [id]</strong> - Remove employee</li>
+                <li><strong>search [name/dept]</strong> - Find employees</li>
+                <li><strong>stats</strong> - Show statistics</li>
+                <li><strong>help</strong> - Show all commands</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Employee data store (array-based)
+        let employees = [
+            { id: 1, name: "John Doe", email: "john@company.com", department: "Engineering", position: "Senior Developer", salary: 85000 },
+            { id: 2, name: "Jane Smith", email: "jane@company.com", department: "Marketing", position: "Marketing Manager", salary: 75000 },
+            { id: 3, name: "Mike Johnson", email: "mike@company.com", department: "Sales", position: "Sales Lead", salary: 70000 }
+        ];
+        let nextId = 4;
+
+        const terminal = document.getElementById('terminal');
+        const commandInput = document.getElementById('commandInput');
+
+        // Terminal output functions
+        function addOutput(message, className = '') {
+            const line = document.createElement('div');
+            line.className = `output-line ${className}`;
+            line.textContent = message;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function addTableOutput(data) {
+            if (data.length === 0) {
+                addOutput('No employees found', 'info');
+                return;
+            }
+
+            const table = document.createElement('table');
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            
+            ['ID', 'Name', 'Email', 'Department', 'Position', 'Salary'].forEach(header => {
+                const th = document.createElement('th');
+                th.textContent = header;
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            data.forEach(emp => {
+                const row = document.createElement('tr');
+                [emp.id, emp.name, emp.email, emp.department, emp.position, `$${emp.salary.toLocaleString()}`].forEach(cell => {
+                    const td = document.createElement('td');
+                    td.textContent = cell;
+                    row.appendChild(td);
+                });
+                tbody.appendChild(row);
+            });
+            table.appendChild(tbody);
+            
+            terminal.appendChild(table);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Command execution
+        function executeCommand() {
+            const command = commandInput.value.trim();
+            if (!command) return;
+
+            addOutput(`$ ${command}`, 'prompt');
+            commandInput.value = '';
+
+            const parts = command.toLowerCase().split(' ');
+            const cmd = parts[0];
+            const args = parts.slice(1);
+
+            switch(cmd) {
+                case 'list':
+                    listEmployees();
+                    break;
+                case 'add':
+                    showAddForm();
+                    break;
+                case 'update':
+                    if (args.length > 0) {
+                        showUpdateForm(parseInt(args[0]));
+                    } else {
+                        addOutput('Usage: update [id]', 'error');
+                    }
+                    break;
+                case 'delete':
+                    if (args.length > 0) {
+                        deleteEmployee(parseInt(args[0]));
+                    } else {
+                        addOutput('Usage: delete [id]', 'error');
+                    }
+                    break;
+                case 'search':
+                    if (args.length > 0) {
+                        searchEmployees(args.join(' '));
+                    } else {
+                        addOutput('Usage: search [name or department]', 'error');
+                    }
+                    break;
+                case 'stats':
+                    showStats();
+                    break;
+                case 'help':
+                    showHelp();
+                    break;
+                case 'clear':
+                    clearTerminal();
+                    break;
+                default:
+                    addOutput(`Unknown command: ${cmd}`, 'error');
+                    addOutput('Type "help" to see available commands', 'info');
+            }
+        }
+
+        function quickCommand(cmd) {
+            commandInput.value = cmd;
+            executeCommand();
+        }
+
+        // CRUD Operations
+        function listEmployees() {
+            addOutput(`Found ${employees.length} employee(s):`, 'success');
+            addTableOutput(employees);
+        }
+
+        function showAddForm() {
+            const formHTML = `
+                <div style="margin: 16px 0; padding: 16px; background-color: var(--color-secondary); border-radius: 8px;">
+                    <h4 style="color: var(--color-primary); margin-bottom: 12px;">Add New Employee</h4>
+                    <div style="display: grid; gap: 8px;">
+                        <input type="text" id="newName" placeholder="Name" />
+                        <input type="email" id="newEmail" placeholder="Email" />
+                        <input type="text" id="newDept" placeholder="Department" />
+                        <input type="text" id="newPosition" placeholder="Position" />
+                        <input type="number" id="newSalary" placeholder="Salary" />
+                        <button class="btn" onclick="addEmployee()">Add Employee</button>
+                    </div>
+                </div>
+            `;
+            const div = document.createElement('div');
+            div.innerHTML = formHTML;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function addEmployee() {
+            const name = document.getElementById('newName').value.trim();
+            const email = document.getElementById('newEmail').value.trim();
+            const department = document.getElementById('newDept').value.trim();
+            const position = document.getElementById('newPosition').value.trim();
+            const salary = parseFloat(document.getElementById('newSalary').value);
+
+            if (!name || !email || !department || !position || !salary) {
+                addOutput('All fields are required!', 'error');
+                return;
+            }
+
+            if (!email.includes('@')) {
+                addOutput('Invalid email format!', 'error');
+                return;
+            }
+
+            const newEmployee = {
+                id: nextId++,
+                name,
+                email,
+                department,
+                position,
+                salary
+            };
+
+            employees.push(newEmployee);
+            addOutput(`✓ Employee added successfully! ID: ${newEmployee.id}`, 'success');
+            addOutput(`Name: ${name} | Department: ${department} | Salary: $${salary.toLocaleString()}`, 'info');
+        }
+
+        function showUpdateForm(id) {
+            const employee = employees.find(e => e.id === id);
+            
+            if (!employee) {
+                addOutput(`Employee with ID ${id} not found!`, 'error');
+                return;
+            }
+
+            const formHTML = `
+                <div style="margin: 16px 0; padding: 16px; background-color: var(--color-secondary); border-radius: 8px;">
+                    <h4 style="color: var(--color-primary); margin-bottom: 12px;">Update Employee #${id}</h4>
+                    <div style="display: grid; gap: 8px;">
+                        <input type="text" id="upName" value="${employee.name}" placeholder="Name" />
+                        <input type="email" id="upEmail" value="${employee.email}" placeholder="Email" />
+                        <input type="text" id="upDept" value="${employee.department}" placeholder="Department" />
+                        <input type="text" id="upPosition" value="${employee.position}" placeholder="Position" />
+                        <input type="number" id="upSalary" value="${employee.salary}" placeholder="Salary" />
+                        <button class="btn" onclick="updateEmployee(${id})">Update Employee</button>
+                    </div>
+                </div>
+            `;
+            const div = document.createElement('div');
+            div.innerHTML = formHTML;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function updateEmployee(id) {
+            const employee = employees.find(e => e.id === id);
+            
+            if (!employee) {
+                addOutput(`Employee with ID ${id} not found!`, 'error');
+                return;
+            }
+
+            const name = document.getElementById('upName').value.trim();
+            const email = document.getElementById('upEmail').value.trim();
+            const department = document.getElementById('upDept').value.trim();
+            const position = document.getElementById('upPosition').value.trim();
+            const salary = parseFloat(document.getElementById('upSalary').value);
+
+            if (!name || !email || !department || !position || !salary) {
+                addOutput('All fields are required!', 'error');
+                return;
+            }
+
+            employee.name = name;
+            employee.email = email;
+            employee.department = department;
+            employee.position = position;
+            employee.salary = salary;
+
+            addOutput(`✓ Employee #${id} updated successfully!`, 'success');
+            addOutput(`${name} - ${department} - $${salary.toLocaleString()}`, 'info');
+        }
+
+        function deleteEmployee(id) {
+            const index = employees.findIndex(e => e.id === id);
+            
+            if (index === -1) {
+                addOutput(`Employee with ID ${id} not found!`, 'error');
+                return;
+            }
+
+            const deleted = employees.splice(index, 1)[0];
+            addOutput(`✓ Employee deleted successfully!`, 'success');
+            addOutput(`Removed: ${deleted.name} (${deleted.department})`, 'info');
+        }
+
+        function showDeleteForm() {
+            addOutput('Enter employee ID to delete:', 'info');
+            addOutput('Example: delete 1', 'info');
+        }
+
+        function searchEmployees(query) {
+            const results = employees.filter(emp => 
+                emp.name.toLowerCase().includes(query.toLowerCase()) ||
+                emp.department.toLowerCase().includes(query.toLowerCase()) ||
+                emp.position.toLowerCase().includes(query.toLowerCase())
+            );
+
+            if (results.length === 0) {
+                addOutput(`No employees found matching "${query}"`, 'info');
+            } else {
+                addOutput(`Found ${results.length} employee(s) matching "${query}":`, 'success');
+                addTableOutput(results);
+            }
+        }
+
+        function showSearchForm() {
+            addOutput('Enter search term (name, department, or position):', 'info');
+            addOutput('Example: search Engineering', 'info');
+        }
+
+        function showStats() {
+            const totalEmployees = employees.length;
+            const totalSalary = employees.reduce((sum, emp) => sum + emp.salary, 0);
+            const avgSalary = totalEmployees > 0 ? totalSalary / totalEmployees : 0;
+            
+            const deptCount = {};
+            employees.forEach(emp => {
+                deptCount[emp.department] = (deptCount[emp.department] || 0) + 1;
+            });
+
+            addOutput('═══════════════════════════════════════════════', 'info');
+            addOutput('📊 EMPLOYEE STATISTICS', 'success');
+            addOutput('═══════════════════════════════════════════════', 'info');
+            addOutput(`Total Employees: ${totalEmployees}`, 'info');
+            addOutput(`Total Salary Budget: $${totalSalary.toLocaleString()}`, 'info');
+            addOutput(`Average Salary: $${avgSalary.toLocaleString(undefined, {maximumFractionDigits: 2})}`, 'info');
+            addOutput('', 'info');
+            addOutput('Employees by Department:', 'success');
+            Object.entries(deptCount).forEach(([dept, count]) => {
+                addOutput(`  ${dept}: ${count} employee(s)`, 'info');
+            });
+            addOutput('═══════════════════════════════════════════════', 'info');
+        }
+
+        function showHelp() {
+            addOutput('═══════════════════════════════════════════════', 'info');
+            addOutput('📖 AVAILABLE COMMANDS', 'success');
+            addOutput('═══════════════════════════════════════════════', 'info');
+            addOutput('list                    - List all employees', 'info');
+            addOutput('add                     - Add a new employee', 'info');
+            addOutput('update [id]             - Update employee by ID', 'info');
+            addOutput('delete [id]             - Delete employee by ID', 'info');
+            addOutput('search [term]           - Search employees', 'info');
+            addOutput('stats                   - Show statistics', 'info');
+            addOutput('clear                   - Clear terminal', 'info');
+            addOutput('help                    - Show this help', 'info');
+            addOutput('═══════════════════════════════════════════════', 'info');
+        }
+
+        function clearTerminal() {
+            terminal.innerHTML = '';
+            addOutput('Terminal cleared', 'info');
+        }
+
+        // Enter key support
+        commandInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                executeCommand();
+            }
+        });
+
+        // Initialize
+        addOutput('System initialized with 3 sample employees', 'success');
+        addOutput('Type "list" to view them', 'info');
+    </script>
+</body>
+</html>
